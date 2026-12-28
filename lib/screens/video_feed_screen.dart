@@ -453,6 +453,36 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
   }
 }
 
+class _FeedNavigationButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  const _FeedNavigationButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.black.withOpacity(0.48),
+        shape: const CircleBorder(),
+        child: IconButton(
+          onPressed: onPressed,
+          tooltip: tooltip,
+          icon: Icon(icon, color: Colors.white, size: 30),
+          disabledColor: Colors.white30,
+          constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+        ),
+      ),
+    );
+  }
+}
+
 class _VideoPage extends StatefulWidget {
   final Post post;
   final bool isActive;
