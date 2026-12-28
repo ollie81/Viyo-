@@ -338,15 +338,17 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
   /// — see _VideoPage.autoAdvance. A no-op past the last item; a locked
   /// next episode still advances into view (showing its own paywall),
   /// same as swiping to it manually would.
-  void _advanceToNext(int fromIndex) {
-    final next = fromIndex + 1;
-    if (next >= _posts.length || !_pageController.hasClients) return;
+  void _goToPage(int index) {
+    if (index < 0 || index >= _posts.length || !_pageController.hasClients) return;
     _pageController.animateToPage(
-      next,
+      index,
       duration: const Duration(milliseconds: 350),
       curve: Curves.easeOut,
     );
   }
+
+  void _advanceToNext(int fromIndex) => _goToPage(fromIndex + 1);
+  void _goToPrevious(int fromIndex) => _goToPage(fromIndex - 1);
 
   @override
   void dispose() {
@@ -369,7 +371,10 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                   // On a desktop, keep the player phone-shaped.
                   color: Colors.black,
                   maxWidth: isDesktopWeb(context) ? box.maxHeight * 9 / 16 : double.infinity,
-                  child: PageView.builder(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      PageView.builder(
                   controller: _pageController,
                   scrollDirection: Axis.vertical,
                   // Builds one page either side of the visible one, so the next video is
@@ -390,14 +395,16 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                       post: post,
                       isActive: i == _currentIndex,
                       isLocked: locked,
-                      nextPost: nextPost,
+                      // The general feed auto-plays the next item too, but
+                      // keeps the Up Next interstitial exclusive to series episodes.
+                      nextPost: widget.seriesId != null ? nextPost : null,
                       nextLocked: nextLocked,
-                      // Only auto-advance within a series — the global
-                      // video feed keeps its existing loop-forever
-                      // behavior, since there's no "next episode" to
-                      // queue up outside a series context.
-                      autoAdvance: widget.seriesId != null,
+                      // Play through the feed automatically. Series keeps
+                      // its Up Next overlay; the general feed advances directly.
+                      autoAdvance: true,
                       onEnded: () => _advanceToNext(i),
+                      onPrevious: () => _goToPrevious(i),
+                      onNext: () => _goToPage(i + 1),
                       onLike: () => _like(post),
                       onComment: () => _openComments(post),
                       onShare: () => _share(post),
@@ -409,6 +416,38 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                     );
                   },
                 ),
+                      // Explicit controls make the vertical feed usable with a
+                      // mouse or keyboard-less desktop, while remaining available
+                      // as touch targets on smaller screens.
+                      Positioned(
+                        right: 12,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _FeedNavigationButton(
+                                icon: Icons.keyboard_arrow_up,
+                                tooltip: 'Previous video',
+                                onPressed: _currentIndex > 0
+                                    ? () => _goToPrevious(_currentIndex)
+                                    : null,
+                              ),
+                              const SizedBox(height: 12),
+                              _FeedNavigationButton(
+                                icon: Icons.keyboard_arrow_down,
+                                tooltip: 'Next video',
+                                onPressed: _currentIndex < _posts.length - 1
+                                    ? () => _goToPage(_currentIndex + 1)
+                                    : null,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 )),
     );
   }
@@ -428,6 +467,8 @@ class _VideoPage extends StatefulWidget {
   // series playback; the general video feed keeps looping.
   final bool autoAdvance;
   final VoidCallback? onEnded;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
   final VoidCallback? onLike;
   final VoidCallback onComment;
   final VoidCallback onShare;
@@ -446,6 +487,8 @@ class _VideoPage extends StatefulWidget {
     this.nextLocked = false,
     this.autoAdvance = false,
     this.onEnded,
+    this.onPrevious,
+    this.onNext,
     required this.onLike,
     required this.onComment,
     required this.onShare,
