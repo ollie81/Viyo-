@@ -403,8 +403,6 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                       // its Up Next overlay; the general feed advances directly.
                       autoAdvance: true,
                       onEnded: () => _advanceToNext(i),
-                      onPrevious: () => _goToPrevious(i),
-                      onNext: () => _goToPage(i + 1),
                       onLike: () => _like(post),
                       onComment: () => _openComments(post),
                       onShare: () => _share(post),
@@ -420,7 +418,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                       // mouse or keyboard-less desktop, while remaining available
                       // as touch targets on smaller screens.
                       Positioned(
-                        right: 12,
+                        left: 12,
                         top: 0,
                         bottom: 0,
                         child: Center(
@@ -497,8 +495,6 @@ class _VideoPage extends StatefulWidget {
   // series playback; the general video feed keeps looping.
   final bool autoAdvance;
   final VoidCallback? onEnded;
-  final VoidCallback? onPrevious;
-  final VoidCallback? onNext;
   final VoidCallback? onLike;
   final VoidCallback onComment;
   final VoidCallback onShare;
@@ -517,8 +513,6 @@ class _VideoPage extends StatefulWidget {
     this.nextLocked = false,
     this.autoAdvance = false,
     this.onEnded,
-    this.onPrevious,
-    this.onNext,
     required this.onLike,
     required this.onComment,
     required this.onShare,
