@@ -15,6 +15,7 @@ import 'services/rewarded_ad_service.dart';
 import 'services/supabase_service.dart';
 import 'services/profile_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/wide_layout.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/onboarding_screen.dart';
 import 'screens/home/home_shell.dart';
@@ -74,7 +75,13 @@ class ViyoApp extends StatelessWidget {
       title: 'Viyo',
       debugShowCheckedModeBanner: false,
       navigatorKey: PushNotificationService.navigatorKey,
-      theme: AppTheme.dark,
+      theme: kIsWeb
+          ? AppTheme.dark.copyWith(
+              pageTransitionsTheme: PageTransitionsTheme(
+                builders: {for (final p in TargetPlatform.values) p: const WebPageTransitions()},
+              ),
+            )
+          : AppTheme.dark,
       // A large phone text-size setting still enlarges text, but capped so
       // screens built for phones don't overflow or crowd out content.
       builder: (context, child) {

@@ -34,6 +34,7 @@ import '../widgets/up_next_overlay.dart';
 import 'profile/profile_screen.dart';
 import 'wallet/subscribe_screen.dart';
 import '../services/share_links.dart';
+import '../widgets/wide_layout.dart';
 
 /// Viyo's video feed — full-screen, immersive playback (system UI
 /// hidden, video filling the whole screen) matching every other
@@ -364,7 +365,11 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
             )
           : _posts.isEmpty
               ? const _EmptyVideoState()
-              : PageView.builder(
+              : LayoutBuilder(builder: (context, box) => WideFrame(
+                  // On a desktop, keep the player phone-shaped.
+                  color: Colors.black,
+                  maxWidth: isDesktopWeb(context) ? box.maxHeight * 9 / 16 : double.infinity,
+                  child: PageView.builder(
                   controller: _pageController,
                   scrollDirection: Axis.vertical,
                   // Builds one page either side of the visible one, so the next video is
@@ -404,6 +409,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen> {
                     );
                   },
                 ),
+                )),
     );
   }
 }

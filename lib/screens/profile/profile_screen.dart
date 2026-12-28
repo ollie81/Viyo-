@@ -32,6 +32,7 @@ import '../messages/chat_screen.dart';
 import '../post/viyo_post_viewer.dart';
 import '../post/post_detail_screen.dart';
 import '../../widgets/web_ad_card.dart';
+import '../../widgets/wide_layout.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String? userId;
@@ -736,8 +737,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     childCount: _series.length,
                   ),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: gridColumnsFor(MediaQuery.sizeOf(context).width, phone: 2),
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
                     childAspectRatio: 0.72,
@@ -779,8 +780,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     (ctx, i) => _mediaTile(posts[i]),
                     childCount: posts.length,
                   ),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: gridColumnsFor(MediaQuery.sizeOf(context).width, phone: 3),
                     crossAxisSpacing: 3,
                     mainAxisSpacing: 3,
                     childAspectRatio: 0.78,

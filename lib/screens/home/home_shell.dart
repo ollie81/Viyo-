@@ -6,6 +6,8 @@ import '../../services/post_service.dart';
 import '../../services/share_links.dart';
 import '../../widgets/create_menu_sheet.dart';
 import '../../widgets/viyo_glass_bottom_nav.dart';
+import '../../widgets/viyo_side_nav.dart';
+import '../../widgets/wide_layout.dart';
 import '../creator/brand_campaigns_screen.dart';
 import '../dramas/drama_home_screen.dart';
 import '../mission_screen.dart';
@@ -142,21 +144,37 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
+  // Widest each tab gets on a desktop screen, in tab order.
+  static const _tabWidths = [640.0, 1100.0, 640.0, 960.0, 1200.0];
+
   @override
   Widget build(BuildContext context) {
+    final desktop = isDesktopWeb(context);
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
-        index: _index,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < _screens.length; i++)
-            _visited.contains(i) ? _screens[i] : const SizedBox.shrink(),
+          if (desktop) ViyoSideNav(currentIndex: _index, onTap: _handleNavTap),
+          Expanded(
+            key: const ValueKey('tabs'),
+            child: IndexedStack(
+              index: _index,
+              children: [
+                for (var i = 0; i < _screens.length; i++)
+                  _visited.contains(i)
+                      ? WideFrame(
+                          maxWidth: desktop ? _tabWidths[i] : double.infinity,
+                          child: _screens[i],
+                        )
+                      : const SizedBox.shrink(),
+              ],
+            ),
+          ),
         ],
       ),
-      bottomNavigationBar: ViyoGlassBottomNav(
-        currentIndex: _index,
-        onTap: _handleNavTap,
-      ),
+      bottomNavigationBar:
+          desktop ? null : ViyoGlassBottomNav(currentIndex: _index, onTap: _handleNavTap),
     );
   }
 }
