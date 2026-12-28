@@ -22,6 +22,7 @@ import '../services/discover_service.dart';
 import '../services/promotion_service.dart';
 import '../widgets/ad_post_extras.dart';
 import '../widgets/web_ad_card.dart';
+import '../widgets/wide_layout.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -374,8 +375,8 @@ class _DiscoverBody extends StatelessWidget {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: gridColumnsFor(MediaQuery.sizeOf(context).width, phone: 2),
               mainAxisSpacing: 14,
               crossAxisSpacing: 12,
               childAspectRatio: 0.6,
@@ -395,8 +396,8 @@ class _DiscoverBody extends StatelessWidget {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: gridColumnsFor(MediaQuery.sizeOf(context).width, phone: 2),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
               childAspectRatio: 0.72,
@@ -418,7 +419,7 @@ class _DiscoverBody extends StatelessWidget {
           const _SectionLabel('TRENDING NOW'),
           const SizedBox(height: 10),
           MasonryGridView.count(
-            crossAxisCount: 2,
+            crossAxisCount: gridColumnsFor(MediaQuery.sizeOf(context).width, phone: 2),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,
@@ -933,7 +934,7 @@ class _DiscoverSkeleton extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           MasonryGridView.count(
-            crossAxisCount: 2,
+            crossAxisCount: gridColumnsFor(MediaQuery.sizeOf(context).width, phone: 2),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,
@@ -1161,8 +1162,8 @@ class _CategoryFeedState extends State<_CategoryFeed> {
     } else if (_cat.isSeries) {
       // Movies / Dramas: the poster grid, with one in-feed ad card (web only) spanning the row after the first
       // [_adAfterCards] posters, never on a poster.
-      const delegate = SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      final delegate = SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: gridColumnsFor(MediaQuery.sizeOf(context).width, phone: 2),
         mainAxisSpacing: 14,
         crossAxisSpacing: 12,
         childAspectRatio: 0.6,
@@ -1200,8 +1201,8 @@ class _CategoryFeedState extends State<_CategoryFeed> {
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(bottom: bottom),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: gridColumnsFor(MediaQuery.sizeOf(context).width, phone: 3),
           mainAxisSpacing: 3,
           crossAxisSpacing: 3,
         ),
@@ -1222,7 +1223,7 @@ class _CategoryFeedState extends State<_CategoryFeed> {
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(bottom: bottom),
-        crossAxisCount: 2,
+        crossAxisCount: gridColumnsFor(MediaQuery.sizeOf(context).width, phone: 2),
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
         itemCount: _posts.length,
